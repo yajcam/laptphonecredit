@@ -1,0 +1,3095 @@
+Now I understand the full scope. The LAPTOP OR PC.txt is empty, but I have comprehensive device data from ANDROID AND APPLE DEVICES.txt. Let me create the complete Home Credit-style Master Controller System with all the requested features.
+
+This is a complex, single-file application that includes:
+- User Database Engine with Filipino + global names
+- Loan & Product Financing System with the device catalog
+- Complete simulation engine
+- Master Admin Control Panel
+- Dashboard & Analytics
+- Data persistence via localStorage
+- Clean white/light UI with all the requested features
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Credit Master Controller System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #0052a3;
+            --secondary: #00a86b;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border: #dee2e6;
+            --shadow: 0 2px 10px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .login-box p {
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .login-box button:hover {
+            background: var(--primary-dark);
+        }
+
+        .login-error {
+            color: var(--danger);
+            margin-top: 12px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Main Layout */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid var(--border);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            padding: 14px 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--light);
+            border-left-color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 102, 204, 0.08);
+            border-left-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #008f5d;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            background: var(--light);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .stat-title {
+            color: var(--gray);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-icon.blue { background: rgba(0, 102, 204, 0.1); color: var(--primary); }
+        .stat-icon.green { background: rgba(0, 168, 107, 0.1); color: var(--secondary); }
+        .stat-icon.red { background: rgba(220, 53, 69, 0.1); color: var(--danger); }
+        .stat-icon.yellow { background: rgba(255, 193, 7, 0.1); color: #d39e00; }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .stat-change.positive { color: var(--secondary); }
+        .stat-change.negative { color: var(--danger); }
+
+        /* Content Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            background: var(--light);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: rgba(0, 102, 204, 0.02);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(0, 168, 107, 0.15);
+            color: var(--secondary);
+        }
+
+        .badge-warning {
+            background: rgba(255, 193, 7, 0.15);
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: rgba(220, 53, 69, 0.15);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(23, 162, 184, 0.15);
+            color: #0c5460;
+        }
+
+        .badge-secondary {
+            background: var(--light-gray);
+            color: var(--gray);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        /* Search & Filter */
+        .search-filter {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--secondary);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .progress-bar.warning { background: var(--warning); }
+        .progress-bar.danger { background: var(--danger); }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Simulation Controls */
+        .simulation-panel {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            z-index: 99;
+            max-width: 320px;
+        }
+
+        .sim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .sim-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sim-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--secondary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .sim-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .sim-stat {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        .sim-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Product Cards */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .product-category {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 12px;
+        }
+
+        .product-specs {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 16px;
+        }
+
+        /* Credit Score Display */
+        .credit-score {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .credit-score.excellent {
+            background: rgba(0, 168, 107, 0.15);
+            color: var(--secondary);
+        }
+
+        .credit-score.good {
+            background: rgba(23, 162, 184, 0.15);
+            color: var(--info);
+        }
+
+        .credit-score.fair {
+            background: rgba(255, 193, 7, 0.15);
+            color: #856404;
+        }
+
+        .credit-score.poor {
+            background: rgba(220, 53, 69, 0.15);
+            color: var(--danger);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--light-gray);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--secondary);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .simulation-panel {
+                left: 16px;
+                right: 16px;
+                bottom: 16px;
+                max-width: none;
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .notification.success .notification-icon {
+            background: rgba(0, 168, 107, 0.15);
+            color: var(--secondary);
+        }
+
+        .notification.error .notification-icon {
+            background: rgba(220, 53, 69, 0.15);
+            color: var(--danger);
+        }
+
+        /* Editable Fields */
+        .editable {
+            border: 1px dashed transparent;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: text;
+            transition: all 0.2s;
+        }
+
+        .editable:hover {
+            border-color: var(--primary);
+            background: rgba(0, 102, 204, 0.05);
+        }
+
+        .editable:focus {
+            outline: none;
+            border: 1px solid var(--primary);
+            background: white;
+        }
+
+        /* Receipt */
+        .receipt {
+            background: white;
+            border: 1px dashed var(--gray);
+            padding: 32px;
+            max-width: 400px;
+            margin: 0 auto;
+            font-family: 'Courier New', monospace;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed var(--gray);
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+
+        .receipt-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .receipt-total {
+            border-top: 1px dashed var(--gray);
+            margin-top: 16px;
+            padding-top: 16px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: #1a1a2e;
+            color: #eee;
+        }
+
+        body.dark-mode .sidebar,
+        body.dark-mode .card,
+        body.dark-mode .stat-card,
+        body.dark-mode .product-card,
+        body.dark-mode .login-box,
+        body.dark-mode .simulation-panel,
+        body.dark-mode .notification,
+        body.dark-mode .modal {
+            background: #16213e;
+            color: #eee;
+            border-color: #0f3460;
+        }
+
+        body.dark-mode .sidebar {
+            border-right-color: #0f3460;
+        }
+
+        body.dark-mode .card-header,
+        body.dark-mode .modal-header,
+        body.dark-mode .modal-footer,
+        body.dark-mode .top-bar {
+            border-color: #0f3460;
+        }
+
+        body.dark-mode th {
+            background: #0f3460;
+            color: #aaa;
+        }
+
+        body.dark-mode td {
+            border-color: #0f3460;
+        }
+
+        body.dark-mode .form-control,
+        body.dark-mode .search-box input {
+            background: #0f3460;
+            border-color: #0f3460;
+            color: #eee;
+        }
+
+        body.dark-mode .nav-item:hover {
+            background: #0f3460;
+        }
+
+        body.dark-mode .badge-secondary {
+            background: #0f3460;
+            color: #aaa;
+        }
+
+        /* Print Styles */
+        @media print {
+            .sidebar, .top-bar, .simulation-panel, .btn {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1>🏦 Home Credit Master</h1>
+            <p>Master Controller System</p>
+            <input type="text" id="username" placeholder="Username" value="admin">
+            <input type="password" id="password" placeholder="Password" value="admin">
+            <button onclick="login()">Sign In</button>
+            <div class="login-error" id="loginError">Invalid credentials. Use admin/admin</div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏦 Home Credit</h2>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <span>📊</span> Dashboard
+                </div>
+                <div class="nav-item" onclick="showSection('users')">
+                    <span>👥</span> Users
+                </div>
+                <div class="nav-item" onclick="showSection('loans')">
+                    <span>💳</span> Loans
+                </div>
+                <div class="nav-item" onclick="showSection('products')">
+                    <span>📱</span> Products
+                </div>
+                <div class="nav-item" onclick="showSection('payments')">
+                    <span>💵</span> Payments
+                </div>
+                <div class="nav-item" onclick="showSection('analytics')">
+                    <span>📈</span> Analytics
+                </div>
+                <div class="nav-item" onclick="showSection('settings')">
+                    <span>⚙️</span> Settings
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="top-actions">
+                    <button class="btn btn-outline" onclick="toggleDarkMode()">
+                        🌙 Dark Mode
+                    </button>
+                    <button class="btn btn-outline" onclick="exportData()">
+                        📥 Export
+                    </button>
+                    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">
+                        📤 Import
+                    </button>
+                    <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(this)">
+                    <button class="btn btn-danger" onclick="logout()">
+                        🚪 Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboardSection" class="section fade-in">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Users</span>
+                            <div class="stat-icon blue">👥</div>
+                        </div>
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-change positive">+1 every second</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Active Loans</span>
+                            <div class="stat-icon green">💳</div>
+                        </div>
+                        <div class="stat-value" id="activeLoans">0</div>
+                        <div class="stat-change positive" id="loanChange">Auto-assigned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Portfolio</span>
+                            <div class="stat-icon yellow">₱</div>
+                        </div>
+                        <div class="stat-value" id="totalPortfolio">₱0</div>
+                        <div class="stat-change" id="portfolioChange">Interest earned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Overdue Accounts</span>
+                            <div class="stat-icon red">⚠️</div>
+                        </div>
+                        <div class="stat-value" id="overdueCount">0</div>
+                        <div class="stat-change negative" id="overdueRate">0% delinquency</div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Loan Distribution</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="loanChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Payment Trends</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="paymentChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Recent Activity</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Activity</th>
+                                        <th>User</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activityTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="usersSection" class="section" style="display:none">
+                <div class="search-filter">
+                    <div class="search-box">
+                        <input type="text" id="userSearch" placeholder="Search users by name, ID, or location..." onkeyup="filterUsers()">
+                    </div>
+                    <select class="form-control" style="width: 150px;" id="userFilter" onchange="filterUsers()">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Blacklisted">Blacklisted</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openAddUserModal()">
+                        ➕ Add User
+                    </button>
+                    <button class="btn btn-warning" onclick="bulkRandomizeUsers()">
+                        🎲 Randomize Bulk
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">User Database</span>
+                        <span id="userCount">0 users</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Name</th>
+                                        <th>Location</th>
+                                        <th>Credit Score</th>
+                                        <th>Status</th>
+                                        <th>Loans</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loans Section -->
+            <div id="loansSection" class="section" style="display:none">
+                <div class="search-filter">
+                    <div class="search-box">
+                        <input type="text" id="loanSearch" placeholder="Search loans..." onkeyup="filterLoans()">
+                    </div>
+                    <select class="form-control" style="width: 150px;" id="loanFilter" onchange="filterLoans()">
+                        <option value="">All Status</option>
+                        <option value="Ongoing">Ongoing</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Overdue">Overdue</option>
+                        <option value="Defaulted">Defaulted</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openAssignLoanModal()">
+                        ➕ Assign Loan
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Loan Portfolio</span>
+                        <span id="loanCount">0 loans</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Loan ID</th>
+                                        <th>Customer</th>
+                                        <th>Product</th>
+                                        <th>Amount</th>
+                                        <th>Term</th>
+                                        <th>Progress</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loansTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div id="productsSection" class="section" style="display:none">
+                <div class="search-filter">
+                    <div class="search-box">
+                        <input type="text" id="productSearch" placeholder="Search products..." onkeyup="filterProducts()">
+                    </div>
+                    <select class="form-control" style="width: 150px;" id="productFilter" onchange="filterProducts()">
+                        <option value="">All Categories</option>
+                        <option value="Smartphone">Smartphones</option>
+                        <option value="Tablet">Tablets</option>
+                        <option value="Laptop">Laptops</option>
+                        <option value="Appliance">Appliances</option>
+                    </select>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Product Catalog</span>
+                        <span id="productCount">0 products</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="product-grid" id="productsGrid">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments Section -->
+            <div id="paymentsSection" class="section" style="display:none">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Payment Processing</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="search-filter">
+                            <div class="search-box">
+                                <input type="text" id="paymentSearch" placeholder="Find user for payment..." onkeyup="searchForPayment()">
+                            </div>
+                        </div>
+                        <div id="paymentUserResults"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Recent Transactions</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Loan</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Receipt</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analyticsSection" class="section" style="display:none">
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Risk Distribution</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="riskChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Regional Distribution</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="regionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Performance Metrics</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <span class="stat-title">Collection Rate</span>
+                                    <div class="stat-icon green">📈</div>
+                                </div>
+                                <div class="stat-value" id="collectionRate">0%</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <span class="stat-title">Avg Loan Amount</span>
+                                    <div class="stat-icon blue">💰</div>
+                                </div>
+                                <div class="stat-value" id="avgLoanAmount">₱0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <span class="stat-title">Default Rate</span>
+                                    <div class="stat-icon red">📉</div>
+                                </div>
+                                <div class="stat-value" id="defaultRate">0%</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <span class="stat-title">Total Interest</span>
+                                    <div class="stat-icon yellow">💵</div>
+                                </div>
+                                <div class="stat-value" id="totalInterest">₱0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settingsSection" class="section" style="display:none">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">System Settings</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Default Interest Rate (%)</label>
+                                <input type="number" class="form-control" id="defaultInterest" value="3" min="1" max="10" step="0.5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Max Loan Term (months)</label>
+                                <input type="number" class="form-control" id="maxTerm" value="36" min="3" max="60">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Late Payment Penalty (%)</label>
+                                <input type="number" class="form-control" id="latePenalty" value="5" min="0" max="20">
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                            <button class="btn btn-danger" onclick="resetSystem()">Reset All Data</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Simulation Controls</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="toggle" style="margin-bottom: 16px;">
+                            <span>Auto-generate users every second</span>
+                            <div class="toggle-switch active" id="autoUserToggle" onclick="toggleSimulation('users')"></div>
+                        </div>
+                        <div class="toggle" style="margin-bottom: 16px;">
+                            <span>Auto-assign loans to eligible users</span>
+                            <div class="toggle-switch active" id="autoLoanToggle" onclick="toggleSimulation('loans')"></div>
+                        </div>
+                        <div class="toggle" style="margin-bottom: 16px;">
+                            <span>Auto-process payments</span>
+                            <div class="toggle-switch active" id="autoPaymentToggle" onclick="toggleSimulation('payments')"></div>
+                        </div>
+                        <div class="toggle">
+                            <span>Real-life mode (hidden fees, promos)</span>
+                            <div class="toggle-switch" id="realLifeToggle" onclick="toggleRealLifeMode()"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Simulation Panel -->
+    <div class="simulation-panel" id="simPanel">
+        <div class="sim-header">
+            <span class="sim-title">
+                <span class="sim-status"></span>
+                Simulation Active
+            </span>
+        </div>
+        <div class="sim-stat">Users generated: <span class="sim-value" id="simUsers">0</span></div>
+        <div class="sim-stat">Loans assigned: <span class="sim-value" id="simLoans">0</span></div>
+        <div class="sim-stat">Payments processed: <span class="sim-value" id="simPayments">0</span></div>
+        <div class="sim-controls">
+            <button class="btn btn-sm btn-primary" onclick="pauseSimulation()" id="pauseBtn">⏸ Pause</button>
+            <button class="btn btn-sm btn-success" onclick="speedUpSimulation()">⚡ Speed Up</button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- User Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="userModalTitle">Add User</span>
+                <button class="modal-close" onclick="closeModal('userModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('userBasic')">Basic Info</div>
+                    <div class="tab" onclick="switchTab('userEmployment')">Employment</div>
+                    <div class="tab" onclick="switchTab('userLoans')">Loans</div>
+                </div>
+                <div id="userBasic" class="tab-content active">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="userFirstName">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="userLastName">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Customer ID</label>
+                            <input type="text" class="form-control" id="userId" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Contact Number</label>
+                            <input type="text" class="form-control" id="userContact">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <input type="text" class="form-control" id="userAddress">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Barangay</label>
+                            <input type="text" class="form-control" id="userBarangay">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">City/Region</label>
+                            <input type="text" class="form-control" id="userRegion">
+                        </div>
+                    </div>
+                </div>
+                <div id="userEmployment" class="tab-content">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Employment Status</label>
+                            <select class="form-control" id="userEmployment">
+                                <option value="Employed">Employed</option>
+                                <option value="Self-employed">Self-employed</option>
+                                <option value="Unemployed">Unemployed</option>
+                                <option value="Student">Student</option>
+                                <option value="Retired">Retired</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Monthly Income (₱)</label>
+                            <input type="number" class="form-control" id="userIncome">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Employer/Business Name</label>
+                        <input type="text" class="form-control" id="userEmployer">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Credit Score</label>
+                            <input type="number" class="form-control" id="userCreditScore" min="300" max="850">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Account Status</label>
+                            <select class="form-control" id="userStatus">
+                                <option value="Active">Active</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Blacklisted">Blacklisted</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div id="userLoans" class="tab-content">
+                    <div id="userLoanList"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('userModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveUser()">Save User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Modal -->
+    <div class="modal-overlay" id="loanModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Assign New Loan</span>
+                <button class="modal-close" onclick="closeModal('loanModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Select Customer</label>
+                    <select class="form-control" id="loanCustomer">
+                        <option value="">Choose a customer...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Select Product</label>
+                    <select class="form-control" id="loanProduct" onchange="updateLoanCalculation()">
+                        <option value="">Choose a product...</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Down Payment (%)</label>
+                        <input type="number" class="form-control" id="downPayment" value="10" min="0" max="50" onchange="updateLoanCalculation()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Loan Term (months)</label>
+                        <select class="form-control" id="loanTerm" onchange="updateLoanCalculation()">
+                            <option value="3">3 months</option>
+                            <option value="6">6 months</option>
+                            <option value="9">9 months</option>
+                            <option value="12" selected>12 months</option>
+                            <option value="18">18 months</option>
+                            <option value="24">24 months</option>
+                            <option value="36">36 months</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Interest Rate (% per month)</label>
+                    <input type="number" class="form-control" id="loanInterest" value="3" min="1" max="10" step="0.5" onchange="updateLoanCalculation()">
+                </div>
+                <div style="background: var(--light); padding: 16px; border-radius: 8px; margin-top: 20px;">
+                    <div class="receipt-row">
+                        <span>Product Price:</span>
+                        <span id="calcPrice">₱0</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Down Payment:</span>
+                        <span id="calcDown">₱0</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Loan Amount:</span>
+                        <span id="calcLoan">₱0</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Monthly Installment:</span>
+                        <span id="calcMonthly">₱0</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Total Interest:</span>
+                        <span id="calcInterest">₱0</span>
+                    </div>
+                    <div class="receipt-total">
+                        <span>Total Payable:</span>
+                        <span id="calcTotal">₱0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('loanModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveLoan()">Assign Loan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">Process Payment</span>
+                <button class="modal-close" onclick="closeModal('paymentModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="paymentLoanDetails"></div>
+                <div class="form-row" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label class="form-label">Payment Amount (₱)</label>
+                        <input type="number" class="form-control" id="paymentAmount">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Payment Method</label>
+                        <select class="form-control" id="paymentMethod">
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="E-wallet">E-wallet</option>
+                            <option value="QR Code">QR Code</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <input type="text" class="form-control" id="paymentNotes" placeholder="Optional notes...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('paymentModal')">Cancel</button>
+                <button class="btn btn-success" onclick="processPayment()">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receiptModal">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <span class="modal-title">Payment Receipt</span>
+                <button class="modal-close" onclick="closeModal('receiptModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="receiptContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+                <button class="btn btn-primary" onclick="printReceipt()">🖨️ Print</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div class="notification-icon">✓</div>
+        <div>
+            <div style="font-weight: 600;" id="notifTitle">Success</div>
+            <div style="font-size: 14px; color: var(--gray);" id="notifMessage">Operation completed</div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let users = [];
+        let loans = [];
+        let products = [];
+        let transactions = [];
+        let activities = [];
+        let settings = {
+            defaultInterest: 3,
+            maxTerm: 36,
+            latePenalty: 5,
+            autoUsers: true,
+            autoLoans: true,
+            autoPayments: true,
+            realLifeMode: false
+        };
+
+        // Simulation State
+        let simulationInterval;
+        let simulationSpeed = 1000;
+        let simStats = { users: 0, loans: 0, payments: 0 };
+        let currentEditingUser = null;
+        let currentPaymentLoan = null;
+
+        // Filipino Names Data
+        const filipinoFirstNames = [
+            "Juan", "Maria", "Jose", "Ana", "Pedro", "Rosa", "Miguel", "Carmen", "Antonio", "Teresa",
+            "Fernando", "Luz", "Ramon", "Elena", "Carlos", "Patricia", "Manuel", "Jennifer", "Francisco", "Michelle",
+            "Edgar", "Angelica", "Marvin", "Kristine", "Ryan", "Joy", "Mark", "Sarah", "Christian", "Kimberly",
+            "John Paul", "Mary Grace", "Jerome", "Princess", "Kevin", "Angel", "Dennis", "Maricel", "Jason", "Ruby",
+            "Arnel", "Liezel", "Jun", "Rowena", "Rodel", "Sheryl", "Allan", "Mylene", "Danny", "Cecile"
+        ];
+
+        const filipinoLastNames = [
+            "Santos", "Reyes", "Cruz", "Garcia", "Torres", "Ramos", "Flores", "Gonzalez", "Bautista", "Villanueva",
+            "Fernandez", "Dela Cruz", "Perez", "Ricafort", "Mendoza", "Castillo", "Romero", "Aquino", "Navarro", "Salazar",
+            "De Guzman", "Domingo", "Marquez", "Lopez", "Sison", "Aguilar", "Castro", "Rivera", "Morales", "Tan",
+            "Lim", "Chua", "Ong", "Sy", "Yap", "Go", "Ng", "Lee", "Wong", "Chan",
+            "Anderson", "Smith", "Johnson", "Williams", "Brown", "Jones", "Davis", "Miller", "Wilson", "Taylor"
+        ];
+
+        const barangays = [
+            "Poblacion", "San Agustin", "San Antonio", "San Jose", "San Pedro", "San Roque", "Santa Cruz", "Santa Maria",
+            "Bagumbayan", "Bambang", "Calumpang", "Hagonoy", "Ibayo", "Magdalo", "Malinta", "Navotas", "Panghulo",
+            "Tangos", "Tanza", "Tugatog", "Wawa", "Alabang", "Ayala Alabang", "Bayanan", "Buli", "Cupang", "Poblacion",
+            "Putatan", "Sucat", "Tunasan", "Baclaran", "Don Galo", "La Huerta", "San Dionisio", "San Isidro", "Tambo",
+            "Vitalez", "Bicutan", "Lower Bicutan", "Upper Bicutan", "Central Bicutan", "Hagonoy", "Katuparan", "Ligid"
+        ];
+
+        const regions = [
+            "Metro Manila", "Cebu City", "Davao City", "Quezon City", "Caloocan", "Makati", "Pasig", "Taguig",
+            "Valenzuela", "Malabon", "Navotas", "Pasay", "Paranaque", "Las Pinas", "Muntinlupa", "Marikina",
+            "Mandaluyong", "San Juan", "Pateros", "Tagaytay", "Baguio City", "Iloilo City", "Bacolod City"
+        ];
+
+        // Product Data from uploaded files
+        const productData = [
+            // Samsung Smartphones
+            { name: "Samsung Galaxy S26 Ultra 5G 256GB", category: "Smartphone", price: 86990, specs: "256GB, 5G, Black/White/Sky Blue/Cobalt Violet" },
+            { name: "Samsung Galaxy S26 Ultra", category: "Smartphone", price: 109791, specs: "512GB/1TB variants, Premium flagship" },
+            { name: "Samsung Galaxy S25 256GB", category: "Smartphone", price: 51990, specs: "256GB, Flagship predecessor" },
+            { name: "Samsung Galaxy S25 Ultra", category: "Smartphone", price: 78190, specs: "Premium camera flagship" },
+            { name: "Samsung Galaxy S25 FE", category: "Smartphone", price: 33590, specs: "Value flagship" },
+            { name: "Samsung Galaxy A16 LTE (4GB+128GB)", category: "Smartphone", price: 7990, specs: "4GB RAM, 128GB storage" },
+            { name: "Samsung Galaxy A06 5G", category: "Smartphone", price: 6990, specs: "5G capable" },
+            { name: "Samsung Galaxy A07", category: "Smartphone", price: 6590, specs: "Entry level" },
+            { name: "Samsung Galaxy A36 5G", category: "Smartphone", price: 20800, specs: "5G midrange" },
+            { name: "Samsung Galaxy A26 5G", category: "Smartphone", price: 17811, specs: "8GB+256GB" },
+            { name: "Samsung Galaxy A13 4GB/128GB", category: "Smartphone", price: 10485, specs: "4GB RAM, 128GB storage" },
+            { name: "Samsung Galaxy A55 5G 8GB+256GB", category: "Smartphone", price: 24990, specs: "8GB RAM, 256GB storage" },
+            { name: "Samsung Galaxy A17 5G", category: "Smartphone", price: 14800, specs: "5G capable" },
+            { name: "Samsung Galaxy S24 FE 128GB", category: "Smartphone", price: 44990, specs: "128GB, Fan Edition" },
+            { name: "Samsung Galaxy Z Flip6 12GB+512GB", category: "Smartphone", price: 60997, specs: "Foldable clamshell" },
+            { name: "Samsung Galaxy Z Flip6 256GB", category: "Smartphone", price: 39700, specs: "Lower storage variant" },
+            { name: "Samsung Galaxy Z Fold7", category: "Smartphone", price: 120990, specs: "Top foldable productivity" },
+            
+            // Samsung Tablets
+            { name: "Samsung Galaxy Tab S9 Ultra 5G 12GB+256GB", category: "Tablet", price: 94997, specs: "12GB RAM, 256GB, 5G" },
+            { name: "Samsung Galaxy Tab S11", category: "Tablet", price: 57190, specs: "Premium tablet" },
+            { name: "Samsung Galaxy Tab S11 Ultra", category: "Tablet", price: 85990, specs: "Ultra variant" },
+            { name: "Samsung Galaxy Tab S10 FE", category: "Tablet", price: 26271, specs: "Fan Edition" },
+            { name: "Samsung Galaxy Tab S10 FE+", category: "Tablet", price: 33741, specs: "Plus variant" },
+            { name: "Samsung Galaxy Tab A9 Wi-Fi", category: "Tablet", price: 9990, specs: "Entry tablet" },
+            { name: "Samsung Galaxy Tab A9+ Wi-Fi", category: "Tablet", price: 14990, specs: "Plus variant" },
+            { name: "Samsung Galaxy Tab A11", category: "Tablet", price: 10990, specs: "Budget tablet" },
+            { name: "Samsung Galaxy Tab S7 FE", category: "Tablet", price: 22590, specs: "Fan Edition" },
+            { name: "Samsung Galaxy Tab S8 Wi-Fi", category: "Tablet", price: 41990, specs: "Wi-Fi variant" },
+            { name: "Samsung Galaxy Tab S10 Lite 6GB/128GB", category: "Tablet", price: 20942, specs: "6GB RAM, 128GB" },
+
+            // iPhones
+            { name: "iPhone 17 Pro", category: "Smartphone", price: 79990, specs: "Latest flagship" },
+            { name: "iPhone 17", category: "Smartphone", price: 57990, specs: "Standard flagship" },
+            { name: "iPhone Air (iPhone 17 Air)", category: "Smartphone", price: 72990, specs: "Slim design" },
+            { name: "iPhone 17e", category: "Smartphone", price: 44990, specs: "Entry flagship" },
+            { name: "iPhone 16 & iPhone 16 Plus", category: "Smartphone", price: 49990, specs: "Previous generation" },
+            
+            // MacBooks
+            { name: "MacBook Neo", category: "Laptop", price: 39990, specs: "Entry MacBook" },
+            { name: "MacBook Air (M5)", category: "Laptop", price: 72990, specs: "M5 chip" },
+            { name: "MacBook Pro (M5)", category: "Laptop", price: 109990, specs: "Pro M5" },
+            { name: "iMac (24\")", category: "Laptop", price: 84990, specs: "All-in-one" },
+            { name: "Mac mini", category: "Laptop", price: 36990, specs: "Compact desktop" },
+            { name: "Mac Studio", category: "Laptop", price: 129990, specs: "Pro desktop" },
+            { name: "Mac Pro", category: "Laptop", price: 449990, specs: "Ultimate desktop" },
+            
+            // iPads
+            { name: "iPad Pro", category: "Tablet", price: 72990, specs: "Professional tablet" },
+            { name: "iPad Air", category: "Tablet", price: 42990, specs: "Lightweight tablet" },
+            { name: "iPad (standard)", category: "Tablet", price: 24990, specs: "Standard tablet" },
+            { name: "iPad mini", category: "Tablet", price: 34990, specs: "Compact tablet" },
+
+            // Apple Watch
+            { name: "Apple Watch SE 3", category: "Smartwatch", price: 15990, specs: "Entry smartwatch" },
+            { name: "Apple Watch Series 11", category: "Smartwatch", price: 26490, specs: "Standard series" },
+            { name: "Apple Watch Ultra 3", category: "Smartwatch", price: 49000, specs: "Rugged premium" },
+            { name: "Apple Watch Hermès Series 11", category: "Smartwatch", price: 59000, specs: "Luxury edition" },
+            { name: "Apple Watch Hermès Ultra 3", category: "Smartwatch", price: 62000, specs: "Luxury ultra" },
+
+            // Xiaomi
+            { name: "Xiaomi 15", category: "Smartphone", price: 45999, specs: "12GB+256GB, Leica camera" },
+            { name: "Xiaomi 17BK / Xiaomi 17", category: "Smartphone", price: 55999, specs: "12GB+512GB, Flagship" },
+            { name: "Xiaomi 15T", category: "Smartphone", price: 26999, specs: "12GB+512GB, Balanced" },
+            { name: "Xiaomi Redmi Note 14 Pro 5G", category: "Smartphone", price: 17999, specs: "12GB+512GB, Midrange" },
+            { name: "Xiaomi Redmi Note 15 Pro 5G", category: "Smartphone", price: 21999, specs: "12GB+512GB, Titanium" },
+            { name: "Redmi Note 15 Pro+ 5G", category: "Smartphone", price: 19800, specs: "Enhanced camera" },
+            { name: "Redmi 15 5G", category: "Smartphone", price: 10499, specs: "8GB+128GB, Entry 5G" },
+            { name: "Xiaomi Redmi 15", category: "Smartphone", price: 10999, specs: "6GB+128GB, Large display" },
+            { name: "Xiaomi 14c", category: "Smartphone", price: 5499, specs: "4GB+128GB, Affordable" },
+            { name: "Xiaomi REDMI A5", category: "Smartphone", price: 4199, specs: "3GB+64GB, Ultra-budget" },
+            { name: "Xiaomi Cellphone Redmi 10", category: "Smartphone", price: 7799, specs: "4GB+64GB, Value" },
+
+            // OPPO
+            { name: "OPPO A6X Smartphone", category: "Smartphone", price: 9199, specs: "4GB+128/256GB" },
+            { name: "OPPO A60 (8GB+128GB)", category: "Smartphone", price: 9697, specs: "Midnight Purple" },
+            { name: "OPPO A60 (8GB+256GB)", category: "Smartphone", price: 11647, specs: "Blue" },
+            { name: "Oppo A6 Pro 5G 256GB", category: "Smartphone", price: 16999, specs: "8GB+256GB, 5G" },
+            { name: "Oppo A3 (6GB+128GB)", category: "Smartphone", price: 9799, specs: "Entry midrange" },
+            { name: "Oppo A3x (4GB+64GB)", category: "Smartphone", price: 5499, specs: "Budget option" },
+            { name: "OPPO A3 Pro 5G (8GB+256GB)", category: "Smartphone", price: 10499, specs: "5G capable" },
+            { name: "Oppo A5i (128GB)", category: "Smartphone", price: 5699, specs: "128GB storage" },
+            { name: "Oppo A5iPP", category: "Smartphone", price: 4399, specs: "Lower variant" },
+            { name: "Oppo A5x (4GB+128GB)", category: "Smartphone", price: 7999, specs: "4GB RAM" },
+            { name: "OPPO A17 (4GB+64GB)", category: "Smartphone", price: 7999, specs: "Entry level" },
+            { name: "Oppo A77s", category: "Smartphone", price: 12647, specs: "8GB+128GB" },
+            { name: "OPPO A57 (4GB+128GB)", category: "Smartphone", price: 10999, specs: "4GB+128GB" },
+            { name: "OPPO Reno14 F 5G (8GB+256GB)", category: "Smartphone", price: 21999, specs: "Camera focused" },
+            { name: "OPPO Reno14 5G (12GB+512GB)", category: "Smartphone", price: 34999, specs: "Premium midrange" },
+            { name: "OPPO Reno 12 Pro 5G (12GB+512GB)", category: "Smartphone", price: 34999, specs: "Pro variant" },
+
+            // Vivo
+            { name: "Vivo X300 16GB+512GB", category: "Smartphone", price: 55800, specs: "6.31\" 5G OLED, Flagship" },
+            { name: "Vivo V70 5G (8GB+256GB)", category: "Smartphone", price: 29999, specs: "Mid-high range" },
+            { name: "Vivo V60 5G", category: "Smartphone", price: 29999, specs: "8GB+256GB" },
+            { name: "Vivo V60 Lite 5G (12GB+512GB)", category: "Smartphone", price: 20999, specs: "12GB+512GB" },
+            { name: "Vivo V50 Lite 5G (12GB+512GB)", category: "Smartphone", price: 18999, specs: "12GB+512GB" },
+            { name: "Vivo V50 12GB/512GB", category: "Smartphone", price: 25999, specs: "5G capable" },
+            { name: "Vivo V40 5G (12GB+256GB)", category: "Smartphone", price: 24497, specs: "Nebula Silver" },
+            { name: "Vivo Y04 (128GB)", category: "Smartphone", price: 5299, specs: "4GB+128GB, Budget" },
+            { name: "Vivo Y03 12GB+512GB", category: "Smartphone", price: 4090, specs: "12GB+512GB, Ultra budget" },
+            { name: "Vivo Y03 5G (12GB+512GB)", category: "Smartphone", price: 6298, specs: "5G variant" },
+
+            // Honor
+            { name: "HONOR Magic V5 (Foldable)", category: "Smartphone", price: 89999, specs: "12GB+512GB, Foldable" },
+            { name: "HONOR Magic7 Pro", category: "Smartphone", price: 59999, specs: "12GB+512GB, Flagship" },
+            { name: "HONOR 400 Pro 5G", category: "Smartphone", price: 32999, specs: "12GB+512GB" },
+            { name: "HONOR 400 5G", category: "Smartphone", price: 22999, specs: "8GB+256GB" },
+            { name: "HONOR X9d 5G", category: "Smartphone", price: 17999, specs: "12GB+256GB" },
+            { name: "HONOR X9c 5G", category: "Smartphone", price: 16999, specs: "12GB+256GB" },
+            { name: "HONOR X9c Smart 5G", category: "Smartphone", price: 13999, specs: "8GB+128GB" },
+            { name: "HONOR X8c", category: "Smartphone", price: 13999, specs: "8GB+128GB" },
+            { name: "HONOR 90 5G", category: "Smartphone", price: 24990, specs: "12GB+512GB" },
+            { name: "HONOR 200 Pro", category: "Smartphone", price: 29999, specs: "12GB+512GB" },
+            { name: "HONOR 200", category: "Smartphone", price: 24999, specs: "8GB+256GB" },
+            { name: "HONOR X7d", category: "Smartphone", price: 8999, specs: "8GB+128GB" },
+            { name: "HONOR X6c", category: "Smartphone", price: 4699, specs: "8GB+128GB" },
+            { name: "HONOR X5b Plus", category: "Smartphone", price: 4999, specs: "4GB+128GB" },
+
+            // Realme
+            { name: "Realme 15 Pro 5G", category: "Smartphone", price: 29999, specs: "12GB/256GB, Upper midrange" },
+            { name: "realme 15 5G", category: "Smartphone", price: 23999, specs: "12GB/256GB" },
+            { name: "Realme 15T 5G", category: "Smartphone", price: 16999, specs: "5G capable" },
+            { name: "Realme 14", category: "Smartphone", price: 18999, specs: "12GB/256GB" },
+            { name: "realme 14 Pro 5G", category: "Smartphone", price: 21999, specs: "12GB/256GB" },
+            { name: "Realme 12 Pro 5G", category: "Smartphone", price: 32200, specs: "8GB/256GB" },
+            { name: "Realme 13 Pro", category: "Smartphone", price: 20900, specs: "12GB/512GB" },
+            { name: "Realme C71 4GB+64GB", category: "Smartphone", price: 5499, specs: "Entry budget" },
+            { name: "Realme C71 6GB+128GB", category: "Smartphone", price: 6499, specs: "Higher RAM" },
+            { name: "Realme C51 4GB+128GB", category: "Smartphone", price: 6369, specs: "Classic budget" },
+            { name: "Realme C61 6GB+128GB", category: "Smartphone", price: 8699, specs: "Step up" },
+            { name: "Realme C53 6GB+128GB", category: "Smartphone", price: 7995, specs: "Balanced" },
+            { name: "Realme Note 80 4GB+64GB", category: "Smartphone", price: 7599, specs: "Note series" },
+
+            // Motorola
+            { name: "Motorola Moto G56 5G", category: "Smartphone", price: 17225, specs: "8GB+256GB, 5G" },
+            { name: "Motorola Moto G54 12GB/256GB", category: "Smartphone", price: 15860, specs: "12GB+256GB" },
+            { name: "Motorola Moto G 5G", category: "Smartphone", price: 14995, specs: "5G capable" },
+            { name: "Motorola G75 Snapdragon 6 Gen3", category: "Smartphone", price: 12299, specs: "8GB+256GB" },
+            { name: "Motorola Moto G Play 2024", category: "Smartphone", price: 4880, specs: "Entry level" },
+            { name: "Moto G Power 5G 2024", category: "Smartphone", price: 10071, specs: "8GB+128GB" },
+
+            // Google Pixel
+            { name: "Google Pixel 8 Pro 12GB/256GB", category: "Smartphone", price: 64638, specs: "12GB+256GB" },
+            { name: "Google Pixel 8 128GB", category: "Smartphone", price: 46355, specs: "8/12GB RAM" },
+            { name: "Google Pixel 9a", category: "Smartphone", price: 28990, specs: "128GB, 12GB RAM" },
+            { name: "Google Pixel 9 Pro XL", category: "Smartphone", price: 63000, specs: "256GB, 12GB RAM" },
+            { name: "Google Pixel 9 5G 128GB", category: "Smartphone", price: 47968, specs: "12GB RAM" },
+            { name: "Google Pixel 9 Pro Fold 256GB", category: "Smartphone", price: 88990, specs: "Foldable" },
+            { name: "Google Pixel 10 Pro", category: "Smartphone", price: 61140, specs: "128GB" },
+            { name: "Google Pixel 10 5G", category: "Smartphone", price: 60949, specs: "12GB+128GB" },
+
+            // Huawei
+            { name: "HUAWEI Mate X7", category: "Smartphone", price: 119999, specs: "16GB+512GB, Foldable" },
+            { name: "Huawei P60 Pro", category: "Smartphone", price: 76947, specs: "12GB+512GB, Camera" },
+            { name: "Huawei Pura 80 Pro", category: "Smartphone", price: 59999, specs: "12GB+512GB" },
+            { name: "Huawei Pura 80 Ultra", category: "Smartphone", price: 89999, specs: "16GB+512GB" },
+            { name: "Huawei Pura 70", category: "Smartphone", price: 33999, specs: "12GB+256GB" },
+            { name: "HUAWEI nova 14 Pro", category: "Smartphone", price: 30999, specs: "12GB+512GB" },
+            { name: "HUAWEI nova 14i", category: "Smartphone", price: 10999, specs: "8GB+256GB" },
+            { name: "HUAWEI nova 13", category: "Smartphone", price: 16999, specs: "12GB+256GB" },
+            { name: "HUAWEI nova Y72", category: "Smartphone", price: 8999, specs: "8GB+256GB" },
+            { name: "HUAWEI nova Y90", category: "Smartphone", price: 11450, specs: "8GB+128GB" },
+
+            // OnePlus
+            { name: "OnePlus 15", category: "Smartphone", price: 49990, specs: "12GB+256GB, 5G" },
+            { name: "OnePlus 15R", category: "Smartphone", price: 36990, specs: "12GB+256GB" },
+            { name: "OnePlus 12R", category: "Smartphone", price: 43990, specs: "Triple camera" },
+            { name: "OnePlus Nord 5", category: "Smartphone", price: 25990, specs: "8GB+256GB" },
+            { name: "OnePlus Nord CE5", category: "Smartphone", price: 19990, specs: "8GB+256GB" },
+            { name: "OnePlus Nord CE4 Lite 5G", category: "Smartphone", price: 17999, specs: "5G capable" },
+            { name: "OnePlus Nord 3 5G", category: "Smartphone", price: 29990, specs: "Midrange" },
+            { name: "OnePlus Nord CE 3 Lite 5G", category: "Smartphone", price: 14990, specs: "Lite variant" },
+
+            // Sony
+            { name: "Sony Xperia 5 V", category: "Smartphone", price: 27891, specs: "8GB+128GB, 5G" },
+            { name: "Sony Xperia 1 V 12GB/256GB", category: "Smartphone", price: 37891, specs: "12GB+256GB" },
+            { name: "Sony Xperia 10 Vi 5G", category: "Smartphone", price: 23891, specs: "8GB+128GB" },
+
+            // ASUS ROG
+            { name: "Asus ROG Phone 8 Pro 24GB/1TB", category: "Smartphone", price: 75995, specs: "24GB+1TB, Gaming" },
+            { name: "ASUS ROG Phone 8 Pro", category: "Smartphone", price: 60995, specs: "16GB+512GB" },
+            { name: "ASUS ROG Phone 8", category: "Smartphone", price: 34995, specs: "16GB+256GB" },
+            { name: "Asus Rog Phone 9 5G", category: "Smartphone", price: 40999, specs: "5G Gaming" },
+            { name: "Asus ROG Phone 7 Ultimate", category: "Smartphone", price: 69995, specs: "12GB+256GB" },
+            { name: "Asus ROG Phone 7", category: "Smartphone", price: 54995, specs: "12GB+256GB" },
+            { name: "Asus ROG Phone 6 16GB+512GB", category: "Smartphone", price: 47950, specs: "16GB+512GB" },
+            { name: "ASUS ROG Phone 5s 18GB/512GB", category: "Smartphone", price: 39950, specs: "18GB+512GB" },
+
+            // Infinix
+            { name: "Infinix Smart 10", category: "Smartphone", price: 4599, specs: "3-4GB/64-256GB" },
+            { name: "Infinix Smart 9", category: "Smartphone", price: 3499, specs: "4GB+64GB" },
+            { name: "Infinix Smart 20", category: "Smartphone", price: 8599, specs: "4GB/64-256GB" },
+            { name: "Infinix Hot 60I", category: "Smartphone", price: 6799, specs: "4-8GB/128-256GB" },
+            { name: "Infinix Hot 60I 5G", category: "Smartphone", price: 9499, specs: "4GB+128GB, 5G" },
+            { name: "Infinix Hot 50", category: "Smartphone", price: 7899, specs: "8GB+256GB" },
+            { name: "Infinix Note 50", category: "Smartphone", price: 8499, specs: "8GB+256GB" },
+            { name: "Infinix Note 50 Pro", category: "Smartphone", price: 9999, specs: "8GB+256GB" },
+            { name: "Infinix Note 50 Pro+ 5G", category: "Smartphone", price: 10999, specs: "12GB+256GB, 5G" },
+            { name: "Infinix Note Edge", category: "Smartphone", price: 14999, specs: "8GB+256GB, Curved AMOLED" },
+            { name: "Infinix GT 30 5G", category: "Smartphone", price: 12880, specs: "8GB+256GB, Gaming" },
+            { name: "Infinix Zero Flip", category: "Smartphone", price: 19999, specs: "8GB+512GB, Foldable" },
+            { name: "Infinix Zero X Pro", category: "Smartphone", price: 13350, specs: "8GB+256GB" },
+
+            // TECNO
+            { name: "Tecno POP 6 Pro", category: "Smartphone", price: 2999, specs: "2GB+32GB" },
+            { name: "Tecno Spark Go 2023", category: "Smartphone", price: 3299, specs: "4GB+64GB" },
+            { name: "Tecno Spark 40c", category: "Smartphone", price: 4199, specs: "4GB+128GB" },
+            { name: "Tecno Spark 10 Pro", category: "Smartphone", price: 6999, specs: "8GB+256GB" },
+            { name: "Tecno Spark 20 Pro", category: "Smartphone", price: 7999, specs: "8GB+256GB" },
+            { name: "Tecno Pova Neo LE6", category: "Smartphone", price: 4995, specs: "4GB+64GB" },
+            { name: "Tecno Pova Neo LE6H", category: "Smartphone", price: 6995, specs: "6GB+128GB" },
+            { name: "Tecno Spark Slim", category: "Smartphone", price: 10675, specs: "8GB+256GB" },
+            { name: "Tecno Camon 40 Premier 5G", category: "Smartphone", price: 24925, specs: "12GB+256GB, 5G" },
+            { name: "TECNO Phantom X2 Pro 5G", category: "Smartphone", price: 22289, specs: "12GB+256GB" },
+
+            // Cherry Mobile
+            { name: "Cherry Mobile C54", category: "Smartphone", price: 599, specs: "Entry budget" },
+            { name: "Cherry Mobile Omega X", category: "Smartphone", price: 2999, specs: "4GB+64GB" },
+            { name: "Cherry Mobile Flare Y6 Pro", category: "Smartphone", price: 3499, specs: "4GB+64GB" },
+            { name: "Cherry Mobile Flare S8 Pro", category: "Smartphone", price: 3999, specs: "4-6GB/64-128GB" },
+            { name: "Cherry Mobile Flare S8 Prime", category: "Smartphone", price: 3999, specs: "4GB+64GB" },
+            { name: "Cherry Mobile Flare S8 DeLuxe", category: "Smartphone", price: 3599, specs: "4GB+64GB" },
+            { name: "Cherry Mobile Flare S8 Max", category: "Smartphone", price: 4999, specs: "6GB+128GB, Gaming" },
+            { name: "Cherry Flare Y7 LTE", category: "Smartphone", price: 4299, specs: "4GB+128GB" },
+            { name: "Cherry Mobile Aqua S10", category: "Smartphone", price: 3999, specs: "Quad camera" },
+            { name: "Cherry Mobile Aqua S10 Pro 5G", category: "Smartphone", price: 7999, specs: "5G capable" },
+            { name: "Cherry Mobile Aqua SV", category: "Smartphone", price: 11999, specs: "Premium Aqua" },
+
+            // Nubia
+            { name: "Nubia NEO 3 4G", category: "Smartphone", price: 6999, specs: "8GB+128GB" },
+            { name: "Nubia V80 Max", category: "Smartphone", price: 6467, specs: "8GB+128GB" },
+            { name: "Nubia V70 Design", category: "Smartphone", price: 5299, specs: "4GB+256GB" },
+            { name: "Nubia Air", category: "Smartphone", price: 10924, specs: "8GB+256GB, 5G" },
+            { name: "Nubia Neo 3 5G", category: "Smartphone", price: 11949, specs: "8GB+256GB, 5G" },
+            { name: "Nubia Neo 3 GT 5G", category: "Smartphone", price: 14499, specs: "12GB+256GB, Gaming" },
+
+            // Appliances (Sample)
+            { name: "Samsung 43\" Smart TV", category: "Appliance", price: 18990, specs: "Full HD, Smart Hub" },
+            { name: "Samsung 55\" QLED 4K TV", category: "Appliance", price: 45990, specs: "4K QLED, Smart" },
+            { name: "LG 32\" LED TV", category: "Appliance", price: 12990, specs: "HD Ready" },
+            { name: "LG Inverter Refrigerator", category: "Appliance", price: 28990, specs: "8.8 cu.ft., Inverter" },
+            { name: "Condura Inverter AC 1HP", category: "Appliance", price: 25990, specs: "Split type, Inverter" },
+            { name: "Carrier Window Type AC 1HP", category: "Appliance", price: 18990, specs: "Window type" },
+            { name: "Panasonic Microwave Oven", category: "Appliance", price: 5490, specs: "20L capacity" },
+            { name: "Sharp Washing Machine 7kg", category: "Appliance", price: 12990, specs: "Fully automatic" },
+            { name: "Dyson V12 Vacuum", category: "Appliance", price: 45990, specs: "Cordless, Laser detect" },
+            { name: "Samsung Front Load Washer", category: "Appliance", price: 32990, specs: "8kg, Inverter" }
+        ];
+
+        // Initialize
+        function init() {
+            loadFromStorage();
+            initializeProducts();
+            startSimulation();
+            updateDashboard();
+            renderAll();
+        }
+
+        function initializeProducts() {
+            if (products.length === 0) {
+                products = productData.map((p, i) => ({
+                    id: `PROD-${String(i + 1).padStart(4, '0')}`,
+                    ...p,
+                    stock: Math.floor(Math.random() * 50) + 10,
+                    status: 'Available'
+                }));
+                saveToStorage();
+            }
+        }
+
+        // Storage Functions
+        function saveToStorage() {
+            localStorage.setItem('hc_users', JSON.stringify(users));
+            localStorage.setItem('hc_loans', JSON.stringify(loans));
+            localStorage.setItem('hc_products', JSON.stringify(products));
+            localStorage.setItem('hc_transactions', JSON.stringify(transactions));
+            localStorage.setItem('hc_activities', JSON.stringify(activities));
+            localStorage.setItem('hc_settings', JSON.stringify(settings));
+        }
+
+        function loadFromStorage() {
+            users = JSON.parse(localStorage.getItem('hc_users')) || [];
+            loans = JSON.parse(localStorage.getItem('hc_loans')) || [];
+            products = JSON.parse(localStorage.getItem('hc_products')) || [];
+            transactions = JSON.parse(localStorage.getItem('hc_transactions')) || [];
+            activities = JSON.parse(localStorage.getItem('hc_activities')) || [];
+            settings = JSON.parse(localStorage.getItem('hc_settings')) || settings;
+        }
+
+        // Login Functions
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === 'admin' && password === 'admin') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                init();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        // Navigation
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            // Show selected
+            document.getElementById(section + 'Section').style.display = 'block';
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Update title
+            const titles = {
+                dashboard: 'Dashboard',
+                users: 'User Database',
+                loans: 'Loan Portfolio',
+                products: 'Product Catalog',
+                payments: 'Payment Processing',
+                analytics: 'Analytics & Reports',
+                settings: 'System Settings'
+            };
+            document.getElementById('pageTitle').textContent = titles[section];
+            
+            // Refresh data
+            if (section === 'users') renderUsers();
+            if (section === 'loans') renderLoans();
+            if (section === 'products') renderProducts();
+            if (section === 'payments') renderPayments();
+            if (section === 'analytics') renderAnalytics();
+        }
+
+        // User Generation
+        function generateUser() {
+            const firstName = filipinoFirstNames[Math.floor(Math.random() * filipinoFirstNames.length)];
+            const lastName = filipinoLastNames[Math.floor(Math.random() * filipinoLastNames.length)];
+            const barangay = barangays[Math.floor(Math.random() * barangays.length)];
+            const region = regions[Math.floor(Math.random() * regions.length)];
+            
+            const user = {
+                id: 'HC-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                customerId: 'CUST-' + String(users.length + 1).padStart(6, '0'),
+                firstName,
+                lastName,
+                fullName: `${firstName} ${lastName}`,
+                contact: '09' + Math.floor(Math.random() * 900000000 + 100000000),
+                address: `${Math.floor(Math.random() * 999) + 1} ${['Main St', 'Rizal Ave', 'Mabini St', 'Bonifacio Dr'][Math.floor(Math.random() * 4)]}`,
+                barangay,
+                region,
+                employment: ['Employed', 'Self-employed', 'Student'][Math.floor(Math.random() * 3)],
+                income: Math.floor(Math.random() * 40000) + 15000,
+                employer: ['ABC Corp', 'XYZ Inc', 'Self', 'Student'][Math.floor(Math.random() * 4)],
+                creditScore: Math.floor(Math.random() * 550) + 300,
+                status: 'Active',
+                createdAt: new Date().toISOString(),
+                loans: []
+            };
+            
+            users.push(user);
+            simStats.users++;
+            addActivity('New user registered', user.fullName, null, 'success');
+            saveToStorage();
+            updateDashboard();
+            
+            if (document.getElementById('usersSection').style.display !== 'none') {
+                renderUsers();
+            }
+            
+            return user;
+        }
+
+        function bulkRandomizeUsers() {
+            for (let i = 0; i < 10; i++) {
+                generateUser();
+            }
+            showNotification('Success', '10 random users generated');
+            renderUsers();
+        }
+
+        // Loan Functions
+        function generateLoan(userId, productId = null) {
+            const user = users.find(u => u.id === userId);
+            if (!user || user.status === 'Blacklisted') return null;
+            
+            const product = productId ? 
+                products.find(p => p.id === productId) : 
+                products[Math.floor(Math.random() * products.length)];
+            
+            if (!product) return null;
+            
+            const downPaymentPercent = Math.floor(Math.random() * 5) * 5 + 10; // 10-30%
+            const term = [6, 9, 12, 18, 24][Math.floor(Math.random() * 5)];
+            const interestRate = settings.defaultInterest || 3;
+            
+            const downPayment = product.price * (downPaymentPercent / 100);
+            const loanAmount = product.price - downPayment;
+            const monthlyInterest = interestRate / 100;
+            const monthlyPayment = (loanAmount * monthlyInterest) / (1 - Math.pow(1 + monthlyInterest, -term));
+            const totalPayable = monthlyPayment * term;
+            const totalInterest = totalPayable - loanAmount;
+            
+            const loan = {
+                id: 'LOAN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                userId: user.id,
+                userName: user.fullName,
+                productId: product.id,
+                productName: product.name,
+                productCategory: product.category,
+                productPrice: product.price,
+                downPayment,
+                loanAmount,
+                term,
+                interestRate,
+                monthlyPayment,
+                totalPayable,
+                totalInterest,
+                paidAmount: 0,
+                remainingBalance: totalPayable,
+                paymentsMade: 0,
+                nextDueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                status: 'Ongoing',
+                createdAt: new Date().toISOString(),
+                paymentHistory: []
+            };
+            
+            loans.push(loan);
+            user.loans.push(loan.id);
+            simStats.loans++;
+            addActivity('Loan assigned', user.fullName, loanAmount, 'info');
+            saveToStorage();
+            updateDashboard();
+            
+            return loan;
+        }
+
+        function autoAssignLoans() {
+            const eligibleUsers = users.filter(u => 
+                u.status === 'Active' && 
+                u.creditScore > 500 && 
+                u.loans.filter(lid => {
+                    const l = loans.find(lo => lo.id === lid);
+                    return l && l.status === 'Ongoing';
+                }).length < 2
+            );
+            
+            eligibleUsers.forEach(user => {
+                if (Math.random() > 0.7) { // 30% chance
+                    generateLoan(user.id);
+                }
+            });
+        }
+
+        // Payment Functions
+        function processAutoPayments() {
+            const ongoingLoans = loans.filter(l => l.status === 'Ongoing');
+            
+            ongoingLoans.forEach(loan => {
+                const user = users.find(u => u.id === loan.userId);
+                if (!user) return;
+                
+                // Determine if payment will be made based on credit score
+                const paymentProbability = user.creditScore / 850;
+                const willPay = Math.random() < paymentProbability;
+                
+                if (willPay) {
+                    const amount = loan.monthlyPayment;
+                    loan.paidAmount += amount;
+                    loan.remainingBalance -= amount;
+                    loan.paymentsMade++;
+                    
+                    const transaction = {
+                        id: 'TXN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                        loanId: loan.id,
+                        userId: user.id,
+                        userName: user.fullName,
+                        amount,
+                        method: ['Cash', 'Bank Transfer', 'E-wallet', 'QR Code'][Math.floor(Math.random() * 4)],
+                        date: new Date().toISOString(),
+                        notes: 'Auto-payment'
+                    };
+                    
+                    transactions.push(transaction);
+                    loan.paymentHistory.push(transaction);
+                    
+                    // Update credit score positively
+                    user.creditScore = Math.min(850, user.creditScore + 5);
+                    
+                    if (loan.remainingBalance <= 0) {
+                        loan.status = 'Paid';
+                        loan.remainingBalance = 0;
+                        addActivity('Loan paid in full', user.fullName, loan.totalPayable, 'success');
+                    }
+                    
+                    simStats.payments++;
+                } else {
+                    // Missed payment - check if overdue
+                    const dueDate = new Date(loan.nextDueDate);
+                    if (dueDate < new Date()) {
+                        loan.status = 'Overdue';
+                        user.creditScore = Math.max(300, user.creditScore - 20);
+                        addActivity('Payment missed', user.fullName, loan.monthlyPayment, 'error');
+                    }
+                }
+                
+                // Update next due date
+                loan.nextDueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+            });
+            
+            saveToStorage();
+            updateDashboard();
+        }
+
+        // Simulation
+        function startSimulation() {
+            simulationInterval = setInterval(() => {
+                if (settings.autoUsers) {
+                    generateUser();
+                }
+                if (settings.autoLoans) {
+                    autoAssignLoans();
+                }
+                if (settings.autoPayments) {
+                    processAutoPayments();
+                }
+                updateSimPanel();
+            }, simulationSpeed);
+        }
+
+        function pauseSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+                document.getElementById('pauseBtn').textContent = '▶ Resume';
+                document.getElementById('pauseBtn').onclick = resumeSimulation;
+            }
+        }
+
+        function resumeSimulation() {
+            startSimulation();
+            document.getElementById('pauseBtn').textContent = '⏸ Pause';
+            document.getElementById('pauseBtn').onclick = pauseSimulation;
+        }
+
+        function speedUpSimulation() {
+            simulationSpeed = simulationSpeed === 1000 ? 500 : 1000;
+            clearInterval(simulationInterval);
+            startSimulation();
+            showNotification('Simulation', `Speed ${simulationSpeed === 500 ? 'doubled' : 'normal'}`);
+        }
+
+        function updateSimPanel() {
+            document.getElementById('simUsers').textContent = simStats.users;
+            document.getElementById('simLoans').textContent = simStats.loans;
+            document.getElementById('simPayments').textContent = simStats.payments;
+        }
+
+        // Dashboard Updates
+        function updateDashboard() {
+            // Stats
+            document.getElementById('totalUsers').textContent = users.length.toLocaleString();
+            document.getElementById('activeLoans').textContent = loans.filter(l => l.status === 'Ongoing').length.toLocaleString();
+            
+            const totalPortfolio = loans.reduce((sum, l) => sum + l.loanAmount, 0);
+            document.getElementById('totalPortfolio').textContent = '₱' + totalPortfolio.toLocaleString();
+            
+            const overdue = loans.filter(l => l.status === 'Overdue').length;
+            document.getElementById('overdueCount').textContent = overdue;
+            document.getElementById('overdueRate').textContent = loans.length ? ((overdue / loans.length) * 100).toFixed(1) + '% delinquency' : '0%';
+            
+            // Charts
+            updateCharts();
+            renderActivity();
+        }
+
+        function updateCharts() {
+            // Loan Distribution Chart
+            const loanCtx = document.getElementById('loanChart');
+            if (loanCtx) {
+                const categories = {};
+                loans.forEach(l => {
+                    categories[l.productCategory] = (categories[l.productCategory] || 0) + 1;
+                });
+                
+                new Chart(loanCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(categories),
+                        datasets: [{
+                            data: Object.values(categories),
+                            backgroundColor: ['#0066cc', '#00a86b', '#ffc107', '#dc3545', '#17a2b8']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+            
+            // Payment Trends Chart
+            const paymentCtx = document.getElementById('paymentChart');
+            if (paymentCtx) {
+                const last7Days = [];
+                const payments = [];
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    last7Days.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                    
+                    const dayPayments = transactions.filter(t => {
+                        const tDate = new Date(t.date);
+                        return tDate.toDateString() === date.toDateString();
+                    }).reduce((sum, t) => sum + t.amount, 0);
+                    payments.push(dayPayments);
+                }
+                
+                new Chart(paymentCtx, {
+                    type: 'line',
+                    data: {
+                        labels: last7Days,
+                        datasets: [{
+                            label: 'Payments (₱)',
+                            data: payments,
+                            borderColor: '#00a86b',
+                            backgroundColor: 'rgba(0, 168, 107, 0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        function renderActivity() {
+            const tbody = document.getElementById('activityTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = activities.slice(0, 10).map(a => `
+                <tr>
+                    <td>${new Date(a.time).toLocaleTimeString()}</td>
+                    <td>${a.activity}</td>
+                    <td>${a.user}</td>
+                    <td>${a.amount ? '₱' + a.amount.toLocaleString() : '-'}</td>
+                    <td><span class="badge badge-${a.status === 'success' ? 'success' : a.status === 'error' ? 'danger' : 'info'}">${a.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function addActivity(activity, user, amount, status) {
+            activities.unshift({
+                time: new Date().toISOString(),
+                activity,
+                user,
+                amount,
+                status
+            });
+            if (activities.length > 100) activities.pop();
+            saveToStorage();
+        }
+
+        // Render Functions
+        function renderAll() {
+            renderUsers();
+            renderLoans();
+            renderProducts();
+            renderPayments();
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('usersTable');
+            if (!tbody) return;
+            
+            const filter = document.getElementById('userSearch')?.value.toLowerCase() || '';
+            const statusFilter = document.getElementById('userFilter')?.value || '';
+            
+            let filtered = users.filter(u => {
+                const matchesSearch = !filter || 
+                    u.fullName.toLowerCase().includes(filter) ||
+                    u.customerId.toLowerCase().includes(filter) ||
+                    u.region.toLowerCase().includes(filter);
+                const matchesStatus = !statusFilter || u.status === statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+            
+            document.getElementById('userCount').textContent = filtered.length + ' users';
+            
+            tbody.innerHTML = filtered.map(u => `
+                <tr>
+                    <td>${u.customerId}</td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateUserField('${u.id}', 'fullName', this.textContent)">${u.fullName}</div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateUserField('${u.id}', 'region', this.textContent)">${u.barangay}, ${u.region}</div>
+                    </td>
+                    <td>
+                        <span class="credit-score ${getCreditScoreClass(u.creditScore)}">
+                            ${u.creditScore}
+                        </span>
+                    </td>
+                    <td>
+                        <select class="form-control" style="width: 120px;" onchange="updateUserField('${u.id}', 'status', this.value)">
+                            <option value="Active" ${u.status === 'Active' ? 'selected' : ''}>Active</option>
+                            <option value="Pending" ${u.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="Blacklisted" ${u.status === 'Blacklisted' ? 'selected' : ''}>Blacklisted</option>
+                            <option value="Completed" ${u.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </td>
+                    <td>${u.loans.length}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editUser('${u.id}')">Edit</button>
+                        <button class="btn btn-sm btn-success" onclick="quickAssignLoan('${u.id}')">+Loan</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getCreditScoreClass(score) {
+            if (score >= 750) return 'excellent';
+            if (score >= 650) return 'good';
+            if (score >= 550) return 'fair';
+            return 'poor';
+        }
+
+        function renderLoans() {
+            const tbody = document.getElementById('loansTable');
+            if (!tbody) return;
+            
+            const filter = document.getElementById('loanSearch')?.value.toLowerCase() || '';
+            const statusFilter = document.getElementById('loanFilter')?.value || '';
+            
+            let filtered = loans.filter(l => {
+                const matchesSearch = !filter || 
+                    l.userName.toLowerCase().includes(filter) ||
+                    l.productName.toLowerCase().includes(filter);
+                const matchesStatus = !statusFilter || l.status === statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+            
+            document.getElementById('loanCount').textContent = filtered.length + ' loans';
+            
+            tbody.innerHTML = filtered.map(l => {
+                const progress = ((l.paidAmount / l.totalPayable) * 100).toFixed(1);
+                return `
+                <tr>
+                    <td>${l.id}</td>
+                    <td>${l.userName}</td>
+                    <td>${l.productName}</td>
+                    <td>₱${l.loanAmount.toLocaleString()}</td>
+                    <td>${l.term} months @ ${l.interestRate}%</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="progress-container" style="flex: 1;">
+                                <div class="progress-bar ${progress < 30 ? 'danger' : progress < 70 ? 'warning' : ''}" style="width: ${progress}%"></div>
+                            </div>
+                            <span style="font-size: 12px;">${progress}%</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-${l.status === 'Ongoing' ? 'info' : l.status === 'Paid' ? 'success' : l.status === 'Overdue' ? 'danger' : 'warning'}">${l.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-success" onclick="openPaymentModal('${l.id}')">Pay</button>
+                        <button class="btn btn-sm btn-primary" onclick="viewLoanDetails('${l.id}')">View</button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            if (!grid) return;
+            
+            const filter = document.getElementById('productSearch')?.value.toLowerCase() || '';
+            const categoryFilter = document.getElementById('productFilter')?.value || '';
+            
+            let filtered = products.filter(p => {
+                const matchesSearch = !filter || p.name.toLowerCase().includes(filter);
+                const matchesCategory = !categoryFilter || p.category === categoryFilter;
+                return matchesSearch && matchesCategory;
+            });
+            
+            document.getElementById('productCount').textContent = filtered.length + ' products';
+            
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card">
+                    <div class="product-category">${p.category}</div>
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">₱${p.price.toLocaleString()}</div>
+                    <div class="product-specs">${p.specs}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                        <span class="badge ${p.stock > 0 ? 'badge-success' : 'badge-danger'}">
+                            ${p.stock > 0 ? 'In Stock (' + p.stock + ')' : 'Out of Stock'}
+                        </span>
+                        <button class="btn btn-sm btn-primary" onclick="selectProductForLoan('${p.id}')">Select</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPayments() {
+            const tbody = document.getElementById('transactionsTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = transactions.slice(0, 20).map(t => `
+                <tr>
+                    <td>${t.id}</td>
+                    <td>${new Date(t.date).toLocaleDateString()}</td>
+                    <td>${t.userName}</td>
+                    <td>${t.loanId}</td>
+                    <td>₱${t.amount.toLocaleString()}</td>
+                    <td>${t.method}</td>
+                    <td><button class="btn btn-sm btn-outline" onclick="viewReceipt('${t.id}')">View</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAnalytics() {
+            // Risk Distribution
+            const riskCtx = document.getElementById('riskChart');
+            if (riskCtx) {
+                const riskGroups = { 'Low (750+)': 0, 'Medium (550-749)': 0, 'High (<550)': 0 };
+                users.forEach(u => {
+                    if (u.creditScore >= 750) riskGroups['Low (750+)']++;
+                    else if (u.creditScore >= 550) riskGroups['Medium (550-749)']++;
+                    else riskGroups['High (<550)']++;
+                });
+                
+                new Chart(riskCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(riskGroups),
+                        datasets: [{
+                            label: 'Users',
+                            data: Object.values(riskGroups),
+                            backgroundColor: ['#00a86b', '#ffc107', '#dc3545']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+            
+            // Regional Distribution
+            const regionCtx = document.getElementById('regionChart');
+            if (regionCtx) {
+                const regionGroups = {};
+                users.forEach(u => {
+                    regionGroups[u.region] = (regionGroups[u.region] || 0) + 1;
+                });
+                
+                new Chart(regionCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(regionGroups).slice(0, 8),
+                        datasets: [{
+                            data: Object.values(regionGroups).slice(0, 8),
+                            backgroundColor: ['#0066cc', '#00a86b', '#ffc107', '#dc3545', '#17a2b8', '#6f42c1', '#fd7e14', '#20c997']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+            
+            // Metrics
+            const paidLoans = loans.filter(l => l.status === 'Paid').length;
+            const totalLoans = loans.length;
+            document.getElementById('collectionRate').textContent = totalLoans ? ((paidLoans / totalLoans) * 100).toFixed(1) + '%' : '0%';
+            
+            const avgLoan = loans.length ? loans.reduce((sum, l) => sum + l.loanAmount, 0) / loans.length : 0;
+            document.getElementById('avgLoanAmount').textContent = '₱' + Math.floor(avgLoan).toLocaleString();
+            
+            const defaulted = loans.filter(l => l.status === 'Defaulted').length;
+            document.getElementById('defaultRate').textContent = totalLoans ? ((defaulted / totalLoans) * 100).toFixed(1) + '%' : '0%';
+            
+            const totalInt = loans.reduce((sum, l) => sum + (l.totalInterest || 0), 0);
+            document.getElementById('totalInterest').textContent = '₱' + Math.floor(totalInt).toLocaleString();
+        }
+
+        // User Management
+        function openAddUserModal() {
+            currentEditingUser = null;
+            document.getElementById('userModalTitle').textContent = 'Add User';
+            document.getElementById('userId').value = 'CUST-' + String(users.length + 1).padStart(6, '0');
+            document.getElementById('userFirstName').value = '';
+            document.getElementById('userLastName').value = '';
+            document.getElementById('userContact').value = '';
+            document.getElementById('userAddress').value = '';
+            document.getElementById('userBarangay').value = '';
+            document.getElementById('userRegion').value = '';
+            document.getElementById('userEmployment').value = 'Employed';
+            document.getElementById('userIncome').value = '';
+            document.getElementById('userEmployer').value = '';
+            document.getElementById('userCreditScore').value = '600';
+            document.getElementById('userStatus').value = 'Active';
+            document.getElementById('userLoanList').innerHTML = '<p style="color: var(--gray);">No loans yet</p>';
+            
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function editUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            currentEditingUser = userId;
+            document.getElementById('userModalTitle').textContent = 'Edit User';
+            document.getElementById('userId').value = user.customerId;
+            document.getElementById('userFirstName').value = user.firstName;
+            document.getElementById('userLastName').value = user.lastName;
+            document.getElementById('userContact').value = user.contact;
+            document.getElementById('userAddress').value = user.address;
+            document.getElementById('userBarangay').value = user.barangay;
+            document.getElementById('userRegion').value = user.region;
+            document.getElementById('userEmployment').value = user.employment;
+            document.getElementById('userIncome').value = user.income;
+            document.getElementById('userEmployer').value = user.employer;
+            document.getElementById('userCreditScore').value = user.creditScore;
+            document.getElementById('userStatus').value = user.status;
+            
+            // Load user loans
+            const userLoans = loans.filter(l => l.userId === userId);
+            document.getElementById('userLoanList').innerHTML = userLoans.length ? userLoans.map(l => `
+                <div style="padding: 12px; background: var(--light); border-radius: 8px; margin-bottom: 8px;">
+                    <div style="font-weight: 600;">${l.productName}</div>
+                    <div style="font-size: 13px; color: var(--gray);">₱${l.loanAmount.toLocaleString()} - ${l.status}</div>
+                </div>
+            `).join('') : '<p style="color: var(--gray);">No loans</p>';
+            
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function saveUser() {
+            const userData = {
+                firstName: document.getElementById('userFirstName').value,
+                lastName: document.getElementById('userLastName').value,
+                fullName: document.getElementById('userFirstName').value + ' ' + document.getElementById('userLastName').value,
+                contact: document.getElementById('userContact').value,
+                address: document.getElementById('userAddress').value,
+                barangay: document.getElementById('userBarangay').value,
+                region: document.getElementById('userRegion').value,
+                employment: document.getElementById('userEmployment').value,
+                income: parseInt(document.getElementById('userIncome').value) || 0,
+                employer: document.getElementById('userEmployer').value,
+                creditScore: parseInt(document.getElementById('userCreditScore').value) || 600,
+                status: document.getElementById('userStatus').value
+            };
+            
+            if (currentEditingUser) {
+                const idx = users.findIndex(u => u.id === currentEditingUser);
+                if (idx !== -1) {
+                    users[idx] = { ...users[idx], ...userData };
+                }
+            } else {
+                users.push({
+                    id: 'HC-' + Date.now(),
+                    customerId: document.getElementById('userId').value,
+                    ...userData,
+                    loans: [],
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            saveToStorage();
+            closeModal('userModal');
+            renderUsers();
+            updateDashboard();
+            showNotification('Success', 'User saved successfully');
+        }
+
+        function updateUserField(userId, field, value) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user[field] = value;
+                saveToStorage();
+                updateDashboard();
+            }
+        }
+
+        function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user?')) return;
+            users = users.filter(u => u.id !== userId);
+            loans = loans.filter(l => l.userId !== userId);
+            saveToStorage();
+            renderUsers();
+            updateDashboard();
+            showNotification('Success', 'User deleted');
+        }
+
+        function quickAssignLoan(userId) {
+            const loan = generateLoan(userId);
+            if (loan) {
+                showNotification('Success', `Loan assigned: ${loan.productName}`);
+                renderUsers();
+                renderLoans();
+            } else {
+                showNotification('Error', 'Could not assign loan', 'error');
+            }
+        }
+
+        // Loan Management
+        function openAssignLoanModal() {
+            const customerSelect = document.getElementById('loanCustomer');
+            customerSelect.innerHTML = '<option value="">Choose a customer...</option>' + 
+                users.filter(u => u.status === 'Active').map(u => 
+                    `<option value="${u.id}">${u.fullName} (${u.customerId}) - Score: ${u.creditScore}</option>`
+                ).join('');
+            
+            const productSelect = document.getElementById('loanProduct');
+            productSelect.innerHTML = '<option value="">Choose a product...</option>' + 
+                products.filter(p => p.stock > 0).map(p => 
+                    `<option value="${p.id}">${p.name} - ₱${p.price.toLocaleString()}</option>`
+                ).join('');
+            
+            document.getElementById('loanModal').classList.add('active');
+        }
+
+        function updateLoanCalculation() {
+            const productId = document.getElementById('loanProduct').value;
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value) || 0;
+            const term = parseInt(document.getElementById('loanTerm').value) || 12;
+            const interestRate = parseFloat(document.getElementById('loanInterest').value) || 3;
+            
+            const downPayment = product.price * (downPaymentPercent / 100);
+            const loanAmount = product.price - downPayment;
+            const monthlyInterest = interestRate / 100;
+            const monthlyPayment = (loanAmount * monthlyInterest) / (1 - Math.pow(1 + monthlyInterest, -term));
+            const totalPayable = monthlyPayment * term;
+            const totalInterest = totalPayable - loanAmount;
+            
+            document.getElementById('calcPrice').textContent = '₱' + product.price.toLocaleString();
+            document.getElementById('calcDown').textContent = '₱' + Math.floor(downPayment).toLocaleString();
+            document.getElementById('calcLoan').textContent = '₱' + Math.floor(loanAmount).toLocaleString();
+            document.getElementById('calcMonthly').textContent = '₱' + Math.floor(monthlyPayment).toLocaleString();
+            document.getElementById('calcInterest').textContent = '₱' + Math.floor(totalInterest).toLocaleString();
+            document.getElementById('calcTotal').textContent = '₱' + Math.floor(totalPayable).toLocaleString();
+        }
+
+        function saveLoan() {
+            const userId = document.getElementById('loanCustomer').value;
+            const productId = document.getElementById('loanProduct').value;
+            
+            if (!userId || !productId) {
+                showNotification('Error', 'Please select customer and product', 'error');
+                return;
+            }
+            
+            const loan = generateLoan(userId, productId);
+            if (loan) {
+                closeModal('loanModal');
+                renderLoans();
+                renderUsers();
+                showNotification('Success', 'Loan assigned successfully');
+            }
+        }
+
+        function viewLoanDetails(loanId) {
+            // Implementation for viewing full loan details
+            showNotification('Info', 'Loan details view - implement as needed');
+        }
+
+        // Payment Processing
+        function openPaymentModal(loanId) {
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+            
+            currentPaymentLoan = loanId;
+            document.getElementById('paymentLoanDetails').innerHTML = `
+                <div style="background: var(--light); padding: 16px; border-radius: 8px;">
+                    <div style="font-weight: 600; margin-bottom: 8px;">${loan.productName}</div>
+                    <div class="receipt-row"><span>Customer:</span><span>${loan.userName}</span></div>
+                    <div class="receipt-row"><span>Monthly Due:</span><span>₱${Math.floor(loan.monthlyPayment).toLocaleString()}</span></div>
+                    <div class="receipt-row"><span>Remaining:</span><span>₱${Math.floor(loan.remainingBalance).toLocaleString()}</span></div>
+                    <div class="receipt-row"><span>Next Due:</span><span>${new Date(loan.nextDueDate).toLocaleDateString()}</span></div>
+                </div>
+            `;
+            document.getElementById('paymentAmount').value = Math.floor(loan.monthlyPayment);
+            
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function processPayment() {
+            if (!currentPaymentLoan) return;
+            
+            const loan = loans.find(l => l.id === currentPaymentLoan);
+            if (!loan) return;
+            
+            const amount = parseFloat(document.getElementById('paymentAmount').value) || 0;
+            const method = document.getElementById('paymentMethod').value;
+            const notes = document.getElementById('paymentNotes').value;
+            
+            if (amount <= 0) {
+                showNotification('Error', 'Invalid amount', 'error');
+                return;
+            }
+            
+            loan.paidAmount += amount;
+            loan.remainingBalance -= amount;
+            loan.paymentsMade++;
+            
+            const transaction = {
+                id: 'TXN-' + Date.now(),
+                loanId: loan.id,
+                userId: loan.userId,
+                userName: loan.userName,
+                amount,
+                method,
+                date: new Date().toISOString(),
+                notes
+            };
+            
+            transactions.push(transaction);
+            loan.paymentHistory.push(transaction);
+            
+            if (loan.remainingBalance <= 0) {
+                loan.status = 'Paid';
+                loan.remainingBalance = 0;
+            }
+            
+            saveToStorage();
+            closeModal('paymentModal');
+            renderLoans();
+            renderPayments();
+            updateDashboard();
+            showNotification('Success', 'Payment processed successfully');
+            
+            // Show receipt
+            setTimeout(() => viewReceipt(transaction.id), 500);
+        }
+
+        function searchForPayment() {
+            const search = document.getElementById('paymentSearch').value.toLowerCase();
+            const results = users.filter(u => u.fullName.toLowerCase().includes(search) || u.customerId.toLowerCase().includes(search));
+            
+            document.getElementById('paymentUserResults').innerHTML = results.map(u => {
+                const userLoans = loans.filter(l => l.userId === u.id && l.status === 'Ongoing');
+                return `
+                <div style="padding: 16px; background: white; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--border);">
+                    <div style="font-weight: 600; margin-bottom: 8px;">${u.fullName} (${u.customerId})</div>
+                    ${userLoans.length ? userLoans.map(l => `
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: var(--light); border-radius: 4px; margin-bottom: 4px;">
+                            <span>${l.productName} - ₱${Math.floor(l.remainingBalance).toLocaleString()} remaining</span>
+                            <button class="btn btn-sm btn-success" onclick="openPaymentModal('${l.id}')">Pay</button>
+                        </div>
+                    `).join('') : '<span style="color: var(--gray);">No active loans</span>'}
+                </div>
+                `;
+            }).join('');
+        }
+
+        function viewReceipt(transactionId) {
+            const txn = transactions.find(t => t.id === transactionId);
+            if (!txn) return;
+            
+            const loan = loans.find(l => l.id === txn.loanId);
+            
+            document.getElementById('receiptContent').innerHTML = `
+                <div class="receipt">
+                    <div class="receipt-header">
+                        <div class="receipt-title">HOME CREDIT</div>
+                        <div>Official Receipt</div>
+                        <div style="font-size: 12px; color: var(--gray); margin-top: 4px;">${new Date(txn.date).toLocaleString()}</div>
+                    </div>
+                    <div class="receipt-row"><span>Transaction ID:</span><span>${txn.id}</span></div>
+                    <div class="receipt-row"><span>Customer:</span><span>${txn.userName}</span></div>
+                    <div class="receipt-row"><span>Loan ID:</span><span>${txn.loanId}</span></div>
+                    <div class="receipt-row"><span>Product:</span><span>${loan?.productName || 'N/A'}</span></div>
+                    <div style="border-top: 1px dashed var(--gray); margin: 12px 0;"></div>
+                    <div class="receipt-row"><span>Amount Paid:</span><span>₱${txn.amount.toLocaleString()}</span></div>
+                    <div class="receipt-row"><span>Payment Method:</span><span>${txn.method}</span></div>
+                    ${txn.notes ? `<div class="receipt-row"><span>Notes:</span><span>${txn.notes}</span></div>` : ''}
+                    <div class="receipt-total">
+                        <span>TOTAL PAID:</span>
+                        <span>₱${txn.amount.toLocaleString()}</span>
+                    </div>
+                    <div style="text-align: center; margin-top: 20px; font-size: 12px; color: var(--gray);">
+                        Thank you for your payment!<br>
+                        This is an official receipt.
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('receiptModal').classList.add('active');
+        }
+
+        function printReceipt() {
+            window.print();
+        }
+
+        // Filter Functions
+        function filterUsers() {
+            renderUsers();
+        }
+
+        function filterLoans() {
+            renderLoans();
+        }
+
+        function filterProducts() {
+            renderProducts();
+        }
+
+        // Settings
+        function saveSettings() {
+            settings.defaultInterest = parseFloat(document.getElementById('defaultInterest').value);
+            settings.maxTerm = parseInt(document.getElementById('maxTerm').value);
+            settings.latePenalty = parseFloat(document.getElementById('latePenalty').value);
+            saveToStorage();
+            showNotification('Success', 'Settings saved');
+        }
+
+        function toggleSimulation(type) {
+            if (type === 'users') {
+                settings.autoUsers = !settings.autoUsers;
+                document.getElementById('autoUserToggle').classList.toggle('active');
+            } else if (type === 'loans') {
+                settings.autoLoans = !settings.autoLoans;
+                document.getElementById('autoLoanToggle').classList.toggle('active');
+            } else if (type === 'payments') {
+                settings.autoPayments = !settings.autoPayments;
+                document.getElementById('autoPaymentToggle').classList.toggle('active');
+            }
+            saveToStorage();
+        }
+
+        function toggleRealLifeMode() {
+            settings.realLifeMode = !settings.realLifeMode;
+            document.getElementById('realLifeToggle').classList.toggle('active');
+            saveToStorage();
+            showNotification('Info', `Real-life mode ${settings.realLifeMode ? 'enabled' : 'disabled'}`);
+        }
+
+        function resetSystem() {
+            if (!confirm('WARNING: This will delete ALL data. Are you sure?')) return;
+            localStorage.clear();
+            location.reload();
+        }
+
+        // Utility Functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function showNotification(title, message, type = 'success') {
+            const notif = document.getElementById('notification');
+            document.getElementById('notifTitle').textContent = title;
+            document.getElementById('notifMessage').textContent = message;
+            notif.className = 'notification ' + type + ' show';
+            
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 3000);
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        function exportData() {
+            const data = { users, loans, products, transactions, activities, settings };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `home_credit_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showNotification('Success', 'Data exported successfully');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.users) users = data.users;
+                    if (data.loans) loans = data.loans;
+                    if (data.products) products = data.products;
+                    if (data.transactions) transactions = data.transactions;
+                    if (data.activities) activities = data.activities;
+                    if (data.settings) settings = { ...settings, ...data.settings };
+                    
+                    saveToStorage();
+                    renderAll();
+                    updateDashboard();
+                    showNotification('Success', 'Data imported successfully');
+                } catch (err) {
+                    showNotification('Error', 'Invalid file format', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Enter key on login
+        document.getElementById('password')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>
+```
